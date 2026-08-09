@@ -1,226 +1,119 @@
 ## Introduction
 
-A lightweight .NET implementation of Semantic Versioning ([SemVer](https://semver.org)) for parsing, comparing, and formatting version numbers.
+A lightweight .NET implementation of [Semantic Versioning 2.0.0](https://semver.org) for parsing, validating, comparing, formatting, and working with semantic versions and version ranges.
 
-+ Supports `.NET 10`, `.NET 9` and `.NET 8`
-+ Parse version strings into strongly typed objects
-+ Compare versions using standard comparison operators
-+ Full SemVer pre-release precedence support (alpha, alpha.1, beta.2, rc.1, etc.)
-+ Support for build metadata (+build.123)
-+ Convert versions to and from string representations
-+ Implements `IComparable<T>` and `IEquatable<T>`
-+ Zero dependencies
+* Supports `.NET 10`, `.NET 9`, and `.NET 8`
+* Strict validation of supported SemVer 2.0.0 syntax
+* Parse strings and character spans into strongly typed semantic version objects
+* Full SemVer prerelease precedence support, including `alpha`, `alpha.1`, `beta.2`, and `rc.1`
+* Support for build metadata such as `+build.123`, without affecting version precedence
+* Correct comparison of arbitrarily large numeric prerelease identifiers without numeric overflow
+* Implements `IComparable<T>`, `IEquatable<T>`, `IParsable<T>`, and `ISpanParsable<T>`
+* Parse and evaluate semantic version ranges with inclusive, exclusive, and unbounded endpoints
+* Zero external dependencies
 
 ## Installation
 
-Add the package reference to your .NET project:
+Install the package from [NuGet](https://www.nuget.org/packages/Enbrea.SemVer) using the .NET CLI:
 
-```bash
+``` bash
 dotnet add package Enbrea.SemVer
 ```
 
-## Creating Versions
+Or using the Package Manager Console in Visual Studio:
 
-Create a version directly using the constructor:
+``` powershell
+Install-Package Enbrea.SemVer
+```
+
+Or add the package reference directly to your project file:
+
+``` xml
+<ItemGroup>
+  <PackageReference Include="Enbrea.SemVer" Version="x.y.z" />
+</ItemGroup>
+```
+
+Replace `x.y.z` with the desired package version.
+
+## Getting started
+
+Create a semantic version by parsing its string representation:
 
 ```csharp
 using Enbrea.SemVer;
 
-var version = new SemanticVersion(1, 2, 3);
-```
-
-With a pre-release label:
-
-```csharp
-var version = new SemanticVersion(1, 2, 3, "beta");
-```
-
-With pre-release information and build metadata:
-
-```csharp
-var version = new SemanticVersion(1, 2, 3, "rc.1", "build.42");
-```
-
-## Parsing Version Strings
-
-Use `SemanticVersion.From()` to parse version strings.
-
-### Release Version
-
-```csharp
-var version = SemanticVersion.From("1.2.3");
-```
-
-### Pre-release Version
-
-```csharp
-var version = SemanticVersion.From("1.2.3-beta");
-```
-
-### Build Metadata
-
-```csharp
-var version = SemanticVersion.From("1.2.3+build.42");
-```
-
-### Pre-release with Build Metadata
-
-```csharp
-var version = SemanticVersion.From("1.2.3-rc.1+build.42");
-```
-
-## Version Components
-
-A semantic version consists of the following components:
-
-| Property | Description |
-|-----------|-------------|
-| `Major` | Major version number |
-| `Minor` | Minor version number |
-| `Patch` | Patch version number |
-| `PreRelease` | Optional pre-release label |
-| `BuildMetadata` | Optional build metadata |
-
-Example:
-
-```csharp
-var version = SemanticVersion.From("1.2.3-alpha.1+build.42");
+var version = SemanticVersion.Parse("1.2.3-beta.1+build.42");
 
 Console.WriteLine(version.Major);         // 1
 Console.WriteLine(version.Minor);         // 2
 Console.WriteLine(version.Patch);         // 3
-Console.WriteLine(version.PreRelease);    // alpha.1
+Console.WriteLine(version.PreRelease);    // beta.1
 Console.WriteLine(version.BuildMetadata); // build.42
+Console.WriteLine(version.IsPrerelease);  // True
+Console.WriteLine(version.HasBuildMetadata); // True
 ```
 
-## String Formatting
-
-Convert a version back to its string representation using `ToString()`.
+Use `TryParse` when invalid input should not throw an exception:
 
 ```csharp
-var version = new SemanticVersion(1, 2, 3, "rc.1", "build.42");
-
-Console.WriteLine(version);
-// 1.2.3-rc.1+build.42
+if (SemanticVersion.TryParse("2.0.0", out var version))
+{
+    Console.WriteLine(version);
+}
 ```
 
-## Version Comparison
-
-`SemanticVersion` implements `IComparable<SemanticVersion>` and supports all standard comparison operators.
-
-### Equality
+Semantic versions can be compared using the standard comparison operators:
 
 ```csharp
-var v1 = SemanticVersion.From("1.2.3");
-var v2 = SemanticVersion.From("1.2.3");
+var prerelease = SemanticVersion.Parse("2.0.0-rc.1");
+var stable = SemanticVersion.Parse("2.0.0");
 
-Console.WriteLine(v1 == v2); // True
+Console.WriteLine(prerelease < stable); // True
 ```
 
-### Ordering
+Build metadata does not affect SemVer precedence, but it is considered when testing versions for equality:
 
 ```csharp
-var v1 = SemanticVersion.From("1.2.3");
-var v2 = SemanticVersion.From("2.0.0");
+var first = SemanticVersion.Parse("1.0.0+build.1");
+var second = SemanticVersion.Parse("1.0.0+build.2");
 
-Console.WriteLine(v1 < v2);  // True
-Console.WriteLine(v1 <= v2); // True
-Console.WriteLine(v2 > v1);  // True
-Console.WriteLine(v2 >= v1); // True
+Console.WriteLine(first.HasSamePrecedence(second)); // True
+Console.WriteLine(first == second);                 // False
 ```
 
-## Pre-release Precedence
-
-Pre-release versions have lower precedence than the corresponding release version.
+Version ranges can be parsed and used to test whether a version falls within a supported range:
 
 ```csharp
-var preRelease = SemanticVersion.From("1.0.0-rc.1");
-var release = SemanticVersion.From("1.0.0");
+var range = SemanticVersionRange.Parse("[1.0.0,2.0.0)");
 
-Console.WriteLine(preRelease < release);
-// True
+Console.WriteLine(range.Satisfies(SemanticVersion.Parse("1.5.0"))); // True
+Console.WriteLine(range.Satisfies(SemanticVersion.Parse("2.0.0"))); // False
 ```
 
-### Supported Pre-release Identifiers
+## Working with semantic versions
 
-```text
-1.0.0-alpha
-1.0.0-alpha.1
-1.0.0-alpha.beta
-1.0.0-beta
-1.0.0-beta.2
-1.0.0-beta.11
-1.0.0-rc.1
-1.0.0
-```
+The [SemanticVersion](../blob/main/src/SemanticVersion.cs) class represents a semantic version according to the [Semantic Versioning 2.0.0](https://semver.org) specification. It provides functionality for parsing, validating, comparing, and creating modified versions.
 
-Examples:
+For more information, see:
 
-```csharp
-SemanticVersion.From("1.0.0-alpha")
-    < SemanticVersion.From("1.0.0-alpha.1");
++ [The SemanticVersion class](The-SemanticVersion-Class)
 
-SemanticVersion.From("1.0.0-alpha.1")
-    < SemanticVersion.From("1.0.0-beta");
+## Working with version ranges
 
-SemanticVersion.From("1.0.0-beta.2")
-    < SemanticVersion.From("1.0.0-beta.11");
+The [SemanticVersionRange](../blob/main/src/SemanticVersionRange.cs) class represents a range of semantic versions defined by optional lower and upper bounds. Each bound can be inclusive, exclusive, or omitted.
 
-SemanticVersion.From("1.0.0-rc.1")
-    < SemanticVersion.From("1.0.0");
-```
+Version ranges use interval notation:
 
-Numeric identifiers are compared numerically according to the SemVer specification.
+Range           | Meaning                                                                          
+--------------- | -------
+`1.2.3`         | Equivalent to `[1.2.3,)`; specifies version `1.2.3` or later with no upper bound 
+`[1.2.3]`       | Specifies an exact-precedence range for `1.2.3`                                  
+`[1.0.0,2.0.0)` | Includes `1.0.0` and excludes `2.0.0`                                            
+`(,2.0.0]`      | Specifies no lower bound and includes `2.0.0`                                    
 
-## Build Metadata
+Square brackets (`[` and `]`) indicate inclusive bounds, while parentheses (`(` and `)`) indicate exclusive or unbounded bounds.
 
-Build metadata is specified after a plus sign (`+`).
+For more information, see:
 
-```text
-1.0.0+build.1
-1.0.0-alpha+build.42
-1.0.0-rc.1+20250810
-```
-
-Build metadata is preserved during parsing and formatting:
-
-```csharp
-var version = SemanticVersion.From("1.0.0+build.42");
-
-Console.WriteLine(version.BuildMetadata);
-// build.42
-```
-
-### Comparison Behavior
-
-According to the SemVer specification, build metadata does not affect version precedence.
-
-```csharp
-var v1 = SemanticVersion.From("1.0.0+build.1");
-var v2 = SemanticVersion.From("1.0.0+build.2");
-
-Console.WriteLine(v1 == v2);
-// True
-```
-
-## Supported Version Formats
-
-The parser supports:
-
-```text
-1
-1.2
-1.2.3
-1.2.3-alpha
-1.2.3-alpha.1
-1.2.3-beta.2
-1.2.3+build.42
-1.2.3-rc.1+build.42
-```
-
-Missing version components default to zero:
-
-```csharp
-SemanticVersion.From("1");   // 1.0.0
-SemanticVersion.From("1.2"); // 1.2.0
-```
++ [The SemanticVersionRange class](The-SemanticVersionRange-Class)
