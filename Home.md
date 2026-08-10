@@ -1,6 +1,6 @@
 ## Introduction
 
-A lightweight .NET implementation of [Semantic Versioning 2.0.0](https://semver.org) for parsing, validating, comparing, formatting, and working with semantic versions and version ranges.
+**Enbrea.SemVer** is a lightweight .NET implementation of [Semantic Versioning 2.0.0](https://semver.org) for parsing, validating, comparing, formatting, and working with semantic versions and version ranges.
 
 * Supports `.NET 10`, `.NET 9`, and `.NET 8`
 * Strict validation of supported SemVer 2.0.0 syntax
