@@ -25,9 +25,7 @@ var version = new SemanticVersion(1, 2, 3, "rc.1", "build.42");
 Build metadata can also be supplied without prerelease information:
 
 ```csharp
-var version = new SemanticVersion(
-    1, 2, 3,
-    buildMetadata: "build.42");
+var version = new SemanticVersion(1, 2, 3, buildMetadata: "build.42");
 ```
 
 Major, minor, and patch numbers must be non-negative. Prerelease and build metadata values are validated according to the Semantic Versioning 2.0.0 rules.
