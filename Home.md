@@ -103,4 +103,4 @@ Console.WriteLine(range.Satisfies(SemanticVersion.Parse("2.0.0"))); // False
 ## Releases
 
 + [Enbrea.SemVer on NuGet](https://www.nuget.org/packages/Enbrea.SemVer/)
-+ [Changelog](https://github.com/enbrea/enbrea.bcp47/blob/main/CHANGELOG.md)
++ [Changelog](https://github.com/enbrea/enbrea.bcp47/blob/develop/CHANGELOG.md)
