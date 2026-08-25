@@ -36,7 +36,7 @@ Or add the package reference directly to your project file:
 
 Replace `x.y.z` with the desired package version.
 
-## Getting started
+## Quick start
 
 Create a semantic version by parsing its string representation:
 
@@ -91,29 +91,16 @@ Console.WriteLine(range.Satisfies(SemanticVersion.Parse("1.5.0"))); // True
 Console.WriteLine(range.Satisfies(SemanticVersion.Parse("2.0.0"))); // False
 ```
 
-## Working with semantic versions
+## Using Enbrea.SemVer
 
-The [SemanticVersion](../blob/main/src/SemanticVersion.cs) class represents a semantic version according to the [Semantic Versioning 2.0.0](https://semver.org) specification. It provides functionality for parsing, validating, comparing, and creating modified versions.
++ [[Semantic Versions]]
++ [[Semantic Version ranges]]
 
-For more information, see:
+## Standards
 
-+ [The SemanticVersion class](The-SemanticVersion-Class)
++ [Semantic Versioning 2.0.0](https://semver.org)
 
-## Working with version ranges
+## Releases
 
-The [SemanticVersionRange](../blob/main/src/SemanticVersionRange.cs) class represents a range of semantic versions defined by optional lower and upper bounds. Each bound can be inclusive, exclusive, or omitted.
-
-Version ranges use interval notation:
-
-Range           | Meaning                                                                          
---------------- | -------
-`1.2.3`         | Equivalent to `[1.2.3,)`; specifies version `1.2.3` or later with no upper bound 
-`[1.2.3]`       | Specifies an exact-precedence range for `1.2.3`                                  
-`[1.0.0,2.0.0)` | Includes `1.0.0` and excludes `2.0.0`                                            
-`(,2.0.0]`      | Specifies no lower bound and includes `2.0.0`                                    
-
-Square brackets (`[` and `]`) indicate inclusive bounds, while parentheses (`(` and `)`) indicate exclusive or unbounded bounds.
-
-For more information, see:
-
-+ [The SemanticVersionRange class](The-SemanticVersionRange-Class)
++ [Enbrea.SemVer on NuGet](https://www.nuget.org/packages/Enbrea.SemVer/)
++ [Changelog](https://github.com/enbrea/enbrea.bcp47/blob/main/CHANGELOG.md)
