@@ -294,7 +294,7 @@ According to the Semantic Versioning specification, build metadata does **not** 
 var v1 = SemanticVersion.Parse("1.0.0+build.1");
 var v2 = SemanticVersion.Parse("1.0.0+build.2");
 
-Console.WriteLine(v1.CompareTo(v2));          // 0
+Console.WriteLine(v1.CompareTo(v2));         // 0
 Console.WriteLine(v1.HasSamePrecedence(v2)); // True
 Console.WriteLine(v1 <= v2);                 // True
 Console.WriteLine(v1 >= v2);                 // True
