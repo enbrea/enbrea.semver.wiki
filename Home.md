@@ -94,7 +94,7 @@ Console.WriteLine(range.Satisfies(SemanticVersion.Parse("2.0.0"))); // False
 ## Using Enbrea.SemVer
 
 + [[Semantic Versions]]
-+ [[Semantic Version Ranges]]
++ [[Version Ranges]]
 
 ## Standards
 
